@@ -1,0 +1,1214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FluentSpan — Learn Spanish Step by Step</title>
+  <!-- Google Fonts: Fjalla One + Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fjalla+One&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            spain: {
+              red: '#AA151B',
+              deep: '#7D0F14',
+              gold: '#F1BF00',
+              cream: '#FFF9E6',
+              offwhite: '#FFFDF7',
+              ink: '#231F20'
+            }
+          },
+          fontFamily: {
+            fjalla: ['"Fjalla One"', 'sans-serif'],
+            sans: ['"Inter"', 'system-ui', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background-color: #FFFDF7;
+      color: #231F20;
+      margin: 0;
+      overflow-x: hidden;
+    }
+    h1, h2, h3, h4, .font-fjalla {
+      font-family: 'Fjalla One', sans-serif;
+    }
+
+    /* Animations */
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-up {
+      animation: fadeSlideUp 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    @keyframes shimmer {
+      0% { background-position: -200% 0; }
+      100% { background-position: 200% 0; }
+    }
+    .shimmer-bar {
+      background: linear-gradient(90deg, #F1BF00 0%, #FFE680 50%, #F1BF00 100%);
+      background-size: 200% 100%;
+      animation: shimmer 2.2s infinite linear;
+    }
+    @keyframes bob {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-7px); }
+    }
+    .animate-bob {
+      animation: bob 2.8s ease-in-out infinite;
+    }
+    @keyframes typingBounce {
+      0%, 80%, 100% { transform: scale(0.6); opacity: 0.45; }
+      40% { transform: scale(1); opacity: 1; }
+    }
+    .typing-dot {
+      display: inline-block;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background-color: #AA151B;
+      animation: typingBounce 1.3s infinite ease-in-out;
+    }
+    .typing-dot:nth-child(2) { animation-delay: 0.2s; }
+    .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+
+    .photo-zoom {
+      transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .group:hover .photo-zoom {
+      transform: scale(1.06);
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 9999;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- Sticky Top Header -->
+  <header class="sticky top-0 z-40 bg-spain-red text-white shadow-lg border-b-4 border-spain-gold">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+      <!-- Brand -->
+      <button onclick="switchTab('home')" class="flex items-center gap-3 text-left focus:outline-none shrink-0">
+        <!-- Mini Spain Flag Badge -->
+        <div class="w-11 h-8 rounded-md overflow-hidden border-2 border-white/80 shadow flex flex-col shrink-0">
+          <div class="h-1/4 bg-spain-red"></div>
+          <div class="h-2/4 bg-spain-gold flex items-center justify-center">
+            <span class="text-[9px] font-fjalla text-spain-red leading-none">FS</span>
+          </div>
+          <div class="h-1/4 bg-spain-red"></div>
+        </div>
+        <div class="leading-tight">
+          <div class="text-2xl tracking-wider text-spain-gold font-fjalla">FLUENTSPAN</div>
+          <div class="text-[11px] uppercase tracking-widest text-white/90">Alphabet → Words → Sentences</div>
+        </div>
+      </button>
+
+      <!-- Horizontal Pill Navigation -->
+      <nav class="flex items-center gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar pb-0.5 lg:pb-0 lg:justify-center" aria-label="Main navigation">
+        <button data-tab="home" onclick="switchTab('home')" class="nav-tab shrink-0 px-3.5 py-2 rounded-full text-sm font-fjalla tracking-wide transition">Home</button>
+        <button data-tab="alphabet" onclick="switchTab('alphabet')" class="nav-tab shrink-0 px-3.5 py-2 rounded-full text-sm font-fjalla tracking-wide transition">Alphabet</button>
+        <button data-tab="words" onclick="switchTab('words')" class="nav-tab shrink-0 px-3.5 py-2 rounded-full text-sm font-fjalla tracking-wide transition">Words</button>
+        <button data-tab="sentences" onclick="switchTab('sentences')" class="nav-tab shrink-0 px-3.5 py-2 rounded-full text-sm font-fjalla tracking-wide transition">Sentences</button>
+        <button data-tab="planner" onclick="switchTab('planner')" class="nav-tab shrink-0 px-3.5 py-2 rounded-full text-sm font-fjalla tracking-wide transition">Day Modules</button>
+        <button data-tab="quiz" onclick="switchTab('quiz')" class="nav-tab shrink-0 px-3.5 py-2 rounded-full text-sm font-fjalla tracking-wide transition">Test & Analysis</button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+
+    <!-- ==================== HOME VIEW ==================== -->
+    <section id="view-home" class="app-view space-y-8">
+      <!-- Hero Banner -->
+      <div class="relative rounded-3xl overflow-hidden shadow-xl border-4 border-spain-gold bg-spain-deep text-white animate-fade-up">
+        <img
+          src="https://images.unsplash.com/photo-1543783207-ec64e4d95325?auto=format&fit=crop&w=1400&q=80"
+          onerror="fallbackImg(this, 'Madrid Plaza · FluentSpan')"
+          alt="Madrid Plaza in Spain"
+          class="absolute inset-0 w-full h-full object-cover opacity-45"
+        />
+        <div class="absolute inset-0 bg-gradient-to-r from-spain-deep/95 via-spain-red/80 to-spain-red/40"></div>
+        <div class="relative z-10 p-6 sm:p-10 lg:p-12 max-w-3xl space-y-5">
+          <span class="inline-block px-3.5 py-1 rounded-full bg-spain-gold text-spain-deep text-xs uppercase tracking-widest font-fjalla">Learn Like Childhood · Step by Step</span>
+          <h1 class="text-4xl sm:text-5xl lg:text-6xl leading-tight tracking-wide">Welcome to <span class="text-spain-gold">FluentSpan</span></h1>
+          <p class="text-sm sm:text-base text-white/95 leading-relaxed">
+            Master Spanish naturally — starting from the <strong>27-letter Alphabet</strong>, growing into <strong>64 Everyday Words</strong>, and speaking <strong>12 Real-Life Illustrated Sentences</strong> with authentic <em>es-ES</em> audio, custom day plans, quizzes, and HolaBot.
+          </p>
+
+          <!-- Shimmer Progress Bar -->
+          <div class="bg-black/25 backdrop-blur rounded-2xl p-4 border border-spain-gold/50 max-w-md">
+            <div class="flex items-center justify-between text-xs mb-1.5">
+              <span class="uppercase tracking-wider text-spain-gold font-fjalla">Overall Progress</span>
+              <span id="home-progress-label" class="font-semibold text-white">0% (0 / 10 Days)</span>
+            </div>
+            <div class="h-3 bg-white/20 rounded-full overflow-hidden">
+              <div id="home-progress-bar" class="h-full shimmer-bar rounded-full transition-all duration-500" style="width: 0%;"></div>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap gap-3 pt-1">
+            <button onclick="openDayAndSwitch(1)" class="px-6 py-3 rounded-xl bg-spain-gold text-spain-deep font-fjalla text-lg shadow hover:bg-amber-400 transition">Start Day 1</button>
+            <button onclick="switchTab('planner')" class="px-6 py-3 rounded-xl bg-white/15 hover:bg-white/25 border-2 border-spain-gold text-white font-fjalla text-lg transition">Pick Day Plan</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Overview Cards -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+        <div onclick="switchTab('alphabet')" class="cursor-pointer bg-white rounded-3xl p-6 shadow-md border-2 border-spain-gold hover:border-spain-red hover:-translate-y-1 transition animate-fade-up" style="animation-delay:0.04s">
+          <div class="text-4xl text-spain-red font-fjalla">27</div>
+          <h2 class="text-xl text-spain-ink mt-1">Spanish Letters</h2>
+          <p class="text-xs text-spain-ink/75 mt-1">A–Z plus Ñ & digraphs (CH, LL, RR) with phonetic tips and audio.</p>
+        </div>
+        <div onclick="switchTab('words')" class="cursor-pointer bg-white rounded-3xl p-6 shadow-md border-2 border-spain-gold hover:border-spain-red hover:-translate-y-1 transition animate-fade-up" style="animation-delay:0.1s">
+          <div class="text-4xl text-spain-red font-fjalla">64</div>
+          <h2 class="text-xl text-spain-ink mt-1">Everyday Words</h2>
+          <p class="text-xs text-spain-ink/75 mt-1">9 practical categories including Food, Travel, Home, Shopping & Feelings.</p>
+        </div>
+        <div onclick="switchTab('sentences')" class="cursor-pointer bg-white rounded-3xl p-6 shadow-md border-2 border-spain-gold hover:border-spain-red hover:-translate-y-1 transition animate-fade-up" style="animation-delay:0.16s">
+          <div class="text-4xl text-spain-red font-fjalla">12</div>
+          <h2 class="text-xl text-spain-ink mt-1">Real-Life Sentences</h2>
+          <p class="text-xs text-spain-ink/75 mt-1">Illustrated scenes with word-by-word chips, mini-dialogues & grammar tips.</p>
+        </div>
+        <div onclick="switchTab('planner')" class="cursor-pointer bg-white rounded-3xl p-6 shadow-md border-2 border-spain-gold hover:border-spain-red hover:-translate-y-1 transition animate-fade-up" style="animation-delay:0.22s">
+          <div class="text-4xl text-spain-red font-fjalla">5–90</div>
+          <h2 class="text-xl text-spain-ink mt-1">Custom Day Plan</h2>
+          <p class="text-xs text-spain-ink/75 mt-1">Equal daily modules with bonus words, dialogues, grammar & speaking tasks.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== ALPHABET VIEW ==================== -->
+    <section id="view-alphabet" class="app-view hidden space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b-2 border-spain-gold pb-4">
+        <div>
+          <span class="inline-block px-3 py-0.5 rounded-full bg-spain-red text-spain-gold text-xs uppercase tracking-widest font-fjalla mb-1">Stage 1 · El Alfabeto</span>
+          <h1 class="text-3xl sm:text-4xl text-spain-red">Spanish Alphabet (27 Letters)</h1>
+          <p class="text-sm text-spain-ink/80 mt-1">Tap any letter card or audio button to hear authentic Spanish pronunciation (es-ES).</p>
+        </div>
+        <button onclick="speakSpanish('Eñe. España. Hache muda. Hola. Jota. Jugo. Zeta. Zapato.', 0.85)" class="px-5 py-2.5 rounded-xl bg-spain-red text-white font-fjalla hover:bg-spain-deep transition shrink-0 shadow">
+          🔊 Hear Special Letters
+        </button>
+      </div>
+      <div id="alphabet-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4"></div>
+      <div class="pt-2">
+        <h2 class="text-2xl text-spain-red mb-3">Key Digraphs (CH · LL · RR)</h2>
+        <div id="digraph-grid" class="grid grid-cols-1 sm:grid-cols-3 gap-4"></div>
+      </div>
+    </section>
+
+    <!-- ==================== WORDS VIEW (64) ==================== -->
+    <section id="view-words" class="app-view hidden space-y-6">
+      <div class="border-b-2 border-spain-gold pb-4">
+        <span class="inline-block px-3 py-0.5 rounded-full bg-spain-red text-spain-gold text-xs uppercase tracking-widest font-fjalla mb-1">Stage 2 · Vocabulario</span>
+        <h1 class="text-3xl sm:text-4xl text-spain-red">64 Everyday Spanish Words</h1>
+        <p class="text-sm text-spain-ink/80 mt-1">Filter by category and tap any speaker button to listen.</p>
+      </div>
+      <div id="word-filters" class="flex flex-wrap gap-2"></div>
+      <div id="words-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4"></div>
+    </section>
+
+    <!-- ==================== SENTENCES VIEW (12) ==================== -->
+    <section id="view-sentences" class="app-view hidden space-y-6">
+      <div class="border-b-2 border-spain-gold pb-4">
+        <span class="inline-block px-3 py-0.5 rounded-full bg-spain-red text-spain-gold text-xs uppercase tracking-widest font-fjalla mb-1">Stage 3 · Real-Life Practice</span>
+        <h1 class="text-3xl sm:text-4xl text-spain-red">12 Real-Life Illustrated Sentences</h1>
+        <p class="text-sm text-spain-ink/80 mt-1">Practical dialogues with photos, word-by-word breakdowns, and grammar tips.</p>
+      </div>
+      <div id="sentence-filters" class="flex flex-wrap gap-2"></div>
+      <div id="sentences-grid" class="grid grid-cols-1 md:grid-cols-2 gap-6"></div>
+    </section>
+
+    <!-- ==================== DAY MODULES VIEW ==================== -->
+    <section id="view-planner" class="app-view hidden space-y-6">
+      <div class="bg-white rounded-3xl p-6 shadow-md border-2 border-spain-gold space-y-4">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div>
+            <h1 class="text-3xl sm:text-4xl text-spain-red">Day Modules (5–90 Days)</h1>
+            <p id="planner-subtitle" class="text-sm text-spain-ink/80 mt-1">10 Days — equal modules across the curriculum</p>
+          </div>
+          <div class="bg-spain-cream px-5 py-3 rounded-2xl border-2 border-spain-red text-center shrink-0">
+            <div class="text-[11px] uppercase tracking-wider text-spain-ink/70">Plan Length</div>
+            <div class="text-3xl text-spain-red font-fjalla"><span id="days-count-label">10</span> Days</div>
+          </div>
+        </div>
+        <div class="flex items-center gap-4">
+          <span class="text-xs font-semibold text-spain-ink/70">5d</span>
+          <input id="days-slider" type="range" min="5" max="90" value="10" oninput="setTotalDays(this.value)" class="flex-1 accent-spain-red h-2.5 rounded-lg cursor-pointer" />
+          <span class="text-xs font-semibold text-spain-ink/70">90d</span>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button onclick="setTotalDays(7)" class="px-3.5 py-1.5 rounded-full bg-spain-cream border border-spain-gold font-fjalla text-xs hover:bg-spain-gold/30 transition">7 Days</button>
+          <button onclick="setTotalDays(14)" class="px-3.5 py-1.5 rounded-full bg-spain-cream border border-spain-gold font-fjalla text-xs hover:bg-spain-gold/30 transition">14 Days</button>
+          <button onclick="setTotalDays(30)" class="px-3.5 py-1.5 rounded-full bg-spain-cream border border-spain-gold font-fjalla text-xs hover:bg-spain-gold/30 transition">30 Days</button>
+          <button onclick="setTotalDays(60)" class="px-3.5 py-1.5 rounded-full bg-spain-cream border border-spain-gold font-fjalla text-xs hover:bg-spain-gold/30 transition">60 Days</button>
+          <button onclick="setTotalDays(90)" class="px-3.5 py-1.5 rounded-full bg-spain-cream border border-spain-gold font-fjalla text-xs hover:bg-spain-gold/30 transition">90 Days</button>
+        </div>
+        <div class="h-2.5 bg-spain-cream rounded-full overflow-hidden border border-spain-gold/40">
+          <div id="planner-progress-bar" class="h-full shimmer-bar rounded-full transition-all duration-500" style="width:0%"></div>
+        </div>
+      </div>
+
+      <!-- Clickable Day Cards Grid -->
+      <div id="day-cards-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 lg:grid-cols-6 gap-3"></div>
+
+      <!-- Expanded Selected Day Lesson Panel -->
+      <div id="day-lesson-panel"></div>
+    </section>
+
+    <!-- ==================== TEST & ANALYSIS VIEW ==================== -->
+    <section id="view-quiz" class="app-view hidden space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b-2 border-spain-gold pb-4">
+        <div>
+          <h1 class="text-3xl sm:text-4xl text-spain-red">Test & Analysis</h1>
+          <p class="text-sm text-spain-ink/80 mt-1">Take a Quick Overall Quiz or a specific Day Quiz. Score <strong>70%+</strong> for confetti!</p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button onclick="startQuiz('overall')" class="px-4 py-2 rounded-xl bg-spain-red text-white font-fjalla text-sm hover:bg-spain-deep transition shadow">Quick Overall Quiz</button>
+          <button onclick="startQuiz('day')" class="px-4 py-2 rounded-xl bg-spain-gold text-spain-deep font-fjalla text-sm hover:bg-amber-400 transition shadow">Day <span id="quiz-day-btn-num">1</span> Quiz</button>
+        </div>
+      </div>
+      <div id="quiz-container" class="bg-white rounded-3xl p-6 sm:p-8 shadow-md border-2 border-spain-gold"></div>
+    </section>
+  </main>
+
+  <!-- Floating HolaBot Button -->
+  <button id="holabot-fab" onclick="toggleHolaBot()" title="Ask HolaBot" aria-label="Open HolaBot AI Tutor" class="fixed bottom-5 right-5 z-50 w-16 h-16 rounded-full bg-spain-red border-4 border-spain-gold shadow-2xl animate-bob flex items-center justify-center p-1 hover:bg-spain-deep transition">
+    <div id="holabot-fab-avatar" class="w-full h-full"></div>
+  </button>
+
+  <!-- HolaBot Chat Drawer -->
+  <div id="holabot-drawer" class="fixed bottom-24 right-4 sm:right-6 z-50 w-[calc(100vw-2rem)] sm:w-96 h-[500px] max-h-[75vh] bg-white rounded-3xl shadow-2xl border-2 border-spain-gold flex flex-col overflow-hidden hidden">
+    <div class="bg-spain-red text-white p-3.5 flex items-center justify-between border-b-2 border-spain-gold">
+      <div class="flex items-center gap-2.5">
+        <div id="holabot-header-avatar" class="w-11 h-11 shrink-0"></div>
+        <div class="leading-tight">
+          <div class="text-lg text-spain-gold font-fjalla">HolaBot</div>
+          <div class="text-[11px] text-white/90">FluentSpan Tutor</div>
+        </div>
+      </div>
+      <button onclick="toggleHolaBot()" class="px-2.5 py-1 rounded-lg hover:bg-white/15 font-fjalla text-lg transition" aria-label="Close">×</button>
+    </div>
+    <div class="px-3.5 py-2 bg-spain-cream border-b border-spain-gold/40 text-[11px] text-spain-ink">
+      Strictly answers <strong>Spanish learning</strong> & <strong>FluentSpan</strong> app questions.
+    </div>
+    <div id="holabot-messages" class="flex-1 overflow-y-auto p-3.5 space-y-3 bg-spain-cream/40"></div>
+    <div class="px-3 py-2 bg-white border-t border-spain-gold/30 flex flex-wrap gap-1.5">
+      <button onclick="sendHolaBot('How do I use Day Modules?')" class="text-[11px] px-2.5 py-1 rounded-full bg-spain-cream border border-spain-gold font-fjalla hover:bg-spain-gold/30">How do I use Day Modules?</button>
+      <button onclick="sendHolaBot('Explain ser vs estar')" class="text-[11px] px-2.5 py-1 rounded-full bg-spain-cream border border-spain-gold font-fjalla hover:bg-spain-gold/30">Explain ser vs estar</button>
+      <button onclick="sendHolaBot('Practice café order')" class="text-[11px] px-2.5 py-1 rounded-full bg-spain-cream border border-spain-gold font-fjalla hover:bg-spain-gold/30">Practice café order</button>
+    </div>
+    <form onsubmit="handleHolaBotSubmit(event)" class="p-3 bg-white border-t border-spain-gold/40 flex gap-2">
+      <input id="holabot-input" type="text" placeholder="Ask about Spanish or FluentSpan..." class="flex-1 px-3 py-2 text-sm rounded-xl border-2 border-spain-gold/60 focus:outline-none focus:border-spain-red" />
+      <button type="submit" class="px-4 py-2 rounded-xl bg-spain-red text-white font-fjalla text-sm hover:bg-spain-deep transition">Send</button>
+    </form>
+  </div>
+
+  <!-- Footer -->
+  <footer class="bg-spain-ink text-white/85 text-xs py-5 border-t-4 border-spain-gold mt-8">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-center sm:text-left">
+      <div class="font-fjalla text-sm text-spain-gold tracking-wide">© 2026 FluentSpan — Learn Spanish Step by Step</div>
+      <div>Spain Flag Palette (#AA151B · #F1BF00) · Font: Fjalla One · Audio: Web Speech API (es-ES)</div>
+    </div>
+  </footer>
+
+  <!-- Toast Message -->
+  <div id="toast" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 bg-spain-ink text-spain-gold px-5 py-2.5 rounded-full shadow-xl border-2 border-spain-gold text-sm font-fjalla hidden"></div>
+
+  <script>
+    // Friendly 3D-style smiling HolaBot portrait with red-and-gold Spanish scarf
+    const HOLABOT_SVG = `
+      <svg viewBox="0 0 100 100" class="w-full h-full drop-shadow-md" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <radialGradient id="hbFace" cx="35%" cy="28%" r="72%">
+            <stop offset="0%" stop-color="#FFFFFF"/>
+            <stop offset="100%" stop-color="#F2E2C4"/>
+          </radialGradient>
+          <linearGradient id="hbScarf" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#AA151B"/>
+            <stop offset="35%" stop-color="#F1BF00"/>
+            <stop offset="65%" stop-color="#AA151B"/>
+            <stop offset="100%" stop-color="#F1BF00"/>
+          </linearGradient>
+        </defs>
+        <line x1="50" y1="7" x2="50" y2="21" stroke="#F1BF00" stroke-width="5" stroke-linecap="round"/>
+        <circle cx="50" cy="7" r="6" fill="#AA151B" stroke="#F1BF00" stroke-width="2"/>
+        <rect x="8" y="39" width="12" height="22" rx="6" fill="#AA151B" stroke="#F1BF00" stroke-width="2"/>
+        <rect x="80" y="39" width="12" height="22" rx="6" fill="#AA151B" stroke="#F1BF00" stroke-width="2"/>
+        <rect x="16" y="19" width="68" height="54" rx="22" fill="url(#hbFace)" stroke="#AA151B" stroke-width="3"/>
+        <rect x="24" y="29" width="52" height="30" rx="13" fill="#231F20"/>
+        <circle cx="39" cy="42" r="5" fill="#F1BF00"/>
+        <circle cx="61" cy="42" r="5" fill="#F1BF00"/>
+        <circle cx="40.5" cy="40.5" r="1.8" fill="#FFFFFF"/>
+        <circle cx="62.5" cy="40.5" r="1.8" fill="#FFFFFF"/>
+        <ellipse cx="30" cy="51" rx="4" ry="2.2" fill="#AA151B" opacity="0.65"/>
+        <ellipse cx="70" cy="51" rx="4" ry="2.2" fill="#AA151B" opacity="0.65"/>
+        <path d="M 41 50 Q 50 58 59 50" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round"/>
+        <path d="M 22 68 Q 50 82 78 68 L 76 85 Q 50 95 24 85 Z" fill="url(#hbScarf)" stroke="#7D0F14" stroke-width="2"/>
+        <rect x="58" y="74" width="11" height="20" rx="3" fill="#AA151B" stroke="#F1BF00" stroke-width="2"/>
+        <line x1="58" y1="87" x2="69" y2="87" stroke="#F1BF00" stroke-width="3"/>
+      </svg>
+    `;
+
+    // Clean SVG fallback for any image error
+    function fallbackImg(img, label) {
+      img.onerror = null;
+      const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='900' height='450' viewBox='0 0 900 450'>
+        <defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0%' stop-color='#AA151B'/><stop offset='55%' stop-color='#7D0F14'/><stop offset='100%' stop-color='#F1BF00'/></linearGradient></defs>
+        <rect width='900' height='450' fill='url(#g)'/>
+        <text x='450' y='235' text-anchor='middle' fill='#FFF9E6' font-family='sans-serif' font-size='34' font-weight='bold'>${label}</text>
+      </svg>`;
+      img.src = 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg);
+    }
+
+    // 27 Spanish Letters
+    const ALPHABET = [
+      { l: 'A', name: 'a', sound: 'ah', ex: 'amigo (friend)' },
+      { l: 'B', name: 'be', sound: 'beh', ex: 'bueno (good)' },
+      { l: 'C', name: 'ce', sound: 'seh / keh', ex: 'casa (house)' },
+      { l: 'D', name: 'de', sound: 'deh', ex: 'día (day)' },
+      { l: 'E', name: 'e', sound: 'eh', ex: 'elefante (elephant)' },
+      { l: 'F', name: 'efe', sound: 'eh-feh', ex: 'familia (family)' },
+      { l: 'G', name: 'ge', sound: 'heh / geh', ex: 'gato (cat)' },
+      { l: 'H', name: 'hache', sound: 'SILENT', ex: 'hola (hello)' },
+      { l: 'I', name: 'i', sound: 'ee', ex: 'isla (island)' },
+      { l: 'J', name: 'jota', sound: 'hoh-tah', ex: 'jugo (juice)' },
+      { l: 'K', name: 'ka', sound: 'kah', ex: 'kilo (kilo)' },
+      { l: 'L', name: 'ele', sound: 'eh-leh', ex: 'luna (moon)' },
+      { l: 'M', name: 'eme', sound: 'eh-meh', ex: 'madre (mother)' },
+      { l: 'N', name: 'ene', sound: 'eh-neh', ex: 'noche (night)' },
+      { l: 'Ñ', name: 'eñe', sound: 'eh-nyeh', ex: 'España (Spain)' },
+      { l: 'O', name: 'o', sound: 'oh', ex: 'ojo (eye)' },
+      { l: 'P', name: 'pe', sound: 'peh', ex: 'pan (bread)' },
+      { l: 'Q', name: 'cu', sound: 'koo', ex: 'queso (cheese)' },
+      { l: 'R', name: 'erre', sound: 'eh-reh', ex: 'rosa (rose)' },
+      { l: 'S', name: 'ese', sound: 'eh-seh', ex: 'sol (sun)' },
+      { l: 'T', name: 'te', sound: 'teh', ex: 'taza (cup)' },
+      { l: 'U', name: 'u', sound: 'oo', ex: 'uva (grape)' },
+      { l: 'V', name: 'uve', sound: 'beh / veh', ex: 'vino (wine)' },
+      { l: 'W', name: 'uve doble', sound: 'oo-beh doh-bleh', ex: 'wifi (wifi)' },
+      { l: 'X', name: 'equis', sound: 'eh-kees', ex: 'examen (exam)' },
+      { l: 'Y', name: 'ye', sound: 'yeh / ee', ex: 'yo (I)' },
+      { l: 'Z', name: 'zeta', sound: 'seh-tah / theh', ex: 'zapato (shoe)' }
+    ];
+
+    const DIGRAPHS = [
+      { d: 'CH', sound: 'ch (like chair)', ex: 'chico (boy)', speak: 'chico' },
+      { d: 'LL', sound: 'y (like yes)', ex: 'lluvia (rain)', speak: 'lluvia' },
+      { d: 'RR', sound: 'rolled R', ex: 'perro (dog)', speak: 'perro' }
+    ];
+
+    // 64 Everyday Words across 9 categories
+    const WORDS = [
+      // Greetings (8)
+      { cat: 'Greetings', es: 'Hola', ph: 'OH-lah', en: 'Hello' },
+      { cat: 'Greetings', es: 'Buenos días', ph: 'BWEH-nohs DEE-ahs', en: 'Good morning' },
+      { cat: 'Greetings', es: 'Buenas tardes', ph: 'BWEH-nahs TAR-dehs', en: 'Good afternoon' },
+      { cat: 'Greetings', es: 'Buenas noches', ph: 'BWEH-nahs NOH-chehs', en: 'Good night' },
+      { cat: 'Greetings', es: 'Gracias', ph: 'GRAH-syahs', en: 'Thank you' },
+      { cat: 'Greetings', es: 'Por favor', ph: 'por fah-VOR', en: 'Please' },
+      { cat: 'Greetings', es: 'Lo siento', ph: 'loh SYEHN-toh', en: 'I am sorry' },
+      { cat: 'Greetings', es: 'Hasta luego', ph: 'AHS-tah LWEH-goh', en: 'See you later' },
+      // Numbers (7)
+      { cat: 'Numbers', es: 'Uno', ph: 'OO-noh', en: 'One (1)' },
+      { cat: 'Numbers', es: 'Dos', ph: 'dohs', en: 'Two (2)' },
+      { cat: 'Numbers', es: 'Tres', ph: 'trehs', en: 'Three (3)' },
+      { cat: 'Numbers', es: 'Cuatro', ph: 'KWAH-troh', en: 'Four (4)' },
+      { cat: 'Numbers', es: 'Cinco', ph: 'SEEN-koh', en: 'Five (5)' },
+      { cat: 'Numbers', es: 'Diez', ph: 'dyehs', en: 'Ten (10)' },
+      { cat: 'Numbers', es: 'Veinte', ph: 'BEHN-teh', en: 'Twenty (20)' },
+      // Family (6)
+      { cat: 'Family', es: 'La familia', ph: 'lah fah-MEE-lyah', en: 'Family' },
+      { cat: 'Family', es: 'La madre', ph: 'lah MAH-dreh', en: 'Mother' },
+      { cat: 'Family', es: 'El padre', ph: 'ehl PAH-dreh', en: 'Father' },
+      { cat: 'Family', es: 'El hermano', ph: 'ehl ehr-MAH-noh', en: 'Brother' },
+      { cat: 'Family', es: 'La hermana', ph: 'lah ehr-MAH-nah', en: 'Sister' },
+      { cat: 'Family', es: 'El amigo', ph: 'ehl ah-MEE-goh', en: 'Friend' },
+      // Food & Drink (8)
+      { cat: 'Food & Drink', es: 'El café', ph: 'ehl kah-FEH', en: 'Coffee' },
+      { cat: 'Food & Drink', es: 'El agua', ph: 'ehl AH-gwah', en: 'Water' },
+      { cat: 'Food & Drink', es: 'El pan', ph: 'ehl pahn', en: 'Bread' },
+      { cat: 'Food & Drink', es: 'La leche', ph: 'lah LEH-cheh', en: 'Milk' },
+      { cat: 'Food & Drink', es: 'El queso', ph: 'ehl KEH-soh', en: 'Cheese' },
+      { cat: 'Food & Drink', es: 'La manzana', ph: 'lah mahn-SAH-nah', en: 'Apple' },
+      { cat: 'Food & Drink', es: 'El desayuno', ph: 'ehl deh-sah-YOO-noh', en: 'Breakfast' },
+      { cat: 'Food & Drink', es: 'La cuenta', ph: 'lah KWEHN-tah', en: 'The bill' },
+      // Travel (7)
+      { cat: 'Travel', es: 'El tren', ph: 'ehl trehn', en: 'Train' },
+      { cat: 'Travel', es: 'El vuelo', ph: 'ehl BWEH-loh', en: 'Flight' },
+      { cat: 'Travel', es: 'El hotel', ph: 'ehl oh-TEHL', en: 'Hotel' },
+      { cat: 'Travel', es: 'El mapa', ph: 'ehl MAH-pah', en: 'Map' },
+      { cat: 'Travel', es: 'La maleta', ph: 'lah mah-LEH-tah', en: 'Suitcase' },
+      { cat: 'Travel', es: 'El pasaporte', ph: 'ehl pah-sah-POR-teh', en: 'Passport' },
+      { cat: 'Travel', es: 'La estación', ph: 'lah ehs-tah-SYOHN', en: 'Station' },
+      // Time & Days (7)
+      { cat: 'Time & Days', es: 'Hoy', ph: 'oy', en: 'Today' },
+      { cat: 'Time & Days', es: 'Mañana', ph: 'mah-NYAH-nah', en: 'Tomorrow / Morning' },
+      { cat: 'Time & Days', es: 'Ayer', ph: 'ah-YEHR', en: 'Yesterday' },
+      { cat: 'Time & Days', es: 'Ahora', ph: 'ah-OH-rah', en: 'Now' },
+      { cat: 'Time & Days', es: 'Lunes', ph: 'LOO-nehs', en: 'Monday' },
+      { cat: 'Time & Days', es: 'Viernes', ph: 'BYEHR-nehs', en: 'Friday' },
+      { cat: 'Time & Days', es: 'La hora', ph: 'lah OH-rah', en: 'Hour / Time' },
+      // Home (7)
+      { cat: 'Home', es: 'La casa', ph: 'lah KAH-sah', en: 'House' },
+      { cat: 'Home', es: 'La puerta', ph: 'lah PWEHR-tah', en: 'Door' },
+      { cat: 'Home', es: 'La ventana', ph: 'lah behn-TAH-nah', en: 'Window' },
+      { cat: 'Home', es: 'La mesa', ph: 'lah MEH-sah', en: 'Table' },
+      { cat: 'Home', es: 'La silla', ph: 'lah SEE-yah', en: 'Chair' },
+      { cat: 'Home', es: 'La cama', ph: 'lah KAH-mah', en: 'Bed' },
+      { cat: 'Home', es: 'La llave', ph: 'lah YAH-beh', en: 'Key' },
+      // Shopping (7)
+      { cat: 'Shopping', es: 'La tienda', ph: 'lah TYEHN-dah', en: 'Shop' },
+      { cat: 'Shopping', es: 'El dinero', ph: 'ehl dee-NEH-roh', en: 'Money' },
+      { cat: 'Shopping', es: 'El precio', ph: 'ehl PREH-syoh', en: 'Price' },
+      { cat: 'Shopping', es: 'La tarjeta', ph: 'lah tar-HEH-tah', en: 'Card' },
+      { cat: 'Shopping', es: 'La bolsa', ph: 'lah BOHL-sah', en: 'Bag' },
+      { cat: 'Shopping', es: 'Barato', ph: 'bah-RAH-toh', en: 'Cheap' },
+      { cat: 'Shopping', es: 'Caro', ph: 'KAH-roh', en: 'Expensive' },
+      // Feelings (7)
+      { cat: 'Feelings', es: 'Feliz', ph: 'feh-LEES', en: 'Happy' },
+      { cat: 'Feelings', es: 'Triste', ph: 'TREES-teh', en: 'Sad' },
+      { cat: 'Feelings', es: 'Cansado', ph: 'kahn-SAH-doh', en: 'Tired' },
+      { cat: 'Feelings', es: 'Emocionado', ph: 'eh-moh-syoh-NAH-doh', en: 'Excited' },
+      { cat: 'Feelings', es: 'Nervioso', ph: 'nehr-BYOH-soh', en: 'Nervous' },
+      { cat: 'Feelings', es: 'Listo', ph: 'LEES-toh', en: 'Ready' },
+      { cat: 'Feelings', es: 'Tranquilo', ph: 'trahn-KEE-loh', en: 'Calm' }
+    ];
+
+    // 12 Real-Life Illustrated Sentence Cards
+    const SENTENCES = [
+      {
+        cat: 'CAFÉ',
+        es: 'Quisiera un café con leche, por favor.',
+        ph: 'kee-SYEH-rah oon kah-FEH kohn LEH-cheh, por fah-VOR',
+        en: 'I would like a coffee with milk, please.',
+        img: 'https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=900&q=80',
+        words: [['Quisiera','I would like'],['un café','a coffee'],['con leche,','with milk,'],['por favor.','please.']],
+        lineA: 'A: ¿Qué desea tomar? (What would you like to drink?)',
+        lineB: 'B: Quisiera un café con leche, por favor.',
+        tip: '"Quisiera" is much more polite than "Quiero" when ordering in a Spanish café.'
+      },
+      {
+        cat: 'DIRECTIONS',
+        es: '¿Dónde está la estación de tren?',
+        ph: 'DOHN-deh ehs-TAH lah ehs-tah-SYOHN deh trehn',
+        en: 'Where is the train station?',
+        img: 'https://images.unsplash.com/photo-1474487548417-781cb71495f3?auto=format&fit=crop&w=900&q=80',
+        words: [['¿Dónde','Where'],['está','is'],['la estación','the station'],['de tren?','of train?']],
+        lineA: 'A: Disculpe, ¿dónde está la estación de tren?',
+        lineB: 'B: Todo recto y a la derecha. (Straight ahead and right.)',
+        tip: 'Always use "está" (from estar) when asking where a place is located.'
+      },
+      {
+        cat: 'GREETING',
+        es: '¡Hola! ¿Cómo estás hoy?',
+        ph: 'OH-lah, KOH-moh ehs-TAHS oy',
+        en: 'Hello! How are you today?',
+        img: 'https://images.unsplash.com/photo-1529156069898-49953e39b3ac?auto=format&fit=crop&w=900&q=80',
+        words: [['¡Hola!','Hello!'],['¿Cómo','How'],['estás','are you'],['hoy?','today?']],
+        lineA: 'A: ¡Hola! ¿Cómo estás hoy?',
+        lineB: 'B: ¡Muy bien, gracias! ¿Y tú?',
+        tip: 'Spanish uses upside-down ¿ and ¡ at the start of questions and exclamations.'
+      },
+      {
+        cat: 'SHOPPING',
+        es: '¿Cuánto cuesta esta camiseta?',
+        ph: 'KWAHN-toh KWEHS-tah EHS-tah kah-mee-SEH-tah',
+        en: 'How much does this t-shirt cost?',
+        img: 'https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=900&q=80',
+        words: [['¿Cuánto','How much'],['cuesta','costs'],['esta','this'],['camiseta?','t-shirt?']],
+        lineA: 'A: ¿Cuánto cuesta esta camiseta?',
+        lineB: 'B: Cuesta veinte euros. (It costs twenty euros.)',
+        tip: 'For plural items ("these shoes"), switch to "¿Cuánto cuestan...?"'
+      },
+      {
+        cat: 'HOTEL',
+        es: 'Tengo una reserva a nombre de Elena.',
+        ph: 'TEHN-goh OO-nah reh-SEHR-bah ah NOHM-breh deh eh-LEH-nah',
+        en: 'I have a reservation under the name Elena.',
+        img: 'https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=900&q=80',
+        words: [['Tengo','I have'],['una reserva','a reservation'],['a nombre de','under the name of'],['Elena.','Elena.']],
+        lineA: 'A: Buenas tardes, bienvenidos. (Good afternoon, welcome.)',
+        lineB: 'B: Tengo una reserva a nombre de Elena.',
+        tip: '"Tengo" comes from "tener" (to have), also used for age.'
+      },
+      {
+        cat: 'RESTAURANT',
+        es: 'La cuenta, por favor.',
+        ph: 'lah KWEHN-tah, por fah-VOR',
+        en: 'The bill, please.',
+        img: 'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=900&q=80',
+        words: [['La cuenta,','The bill,'],['por favor.','please.']],
+        lineA: 'A: Disculpe, la cuenta, por favor.',
+        lineB: 'B: Enseguida se la traigo. (I will bring it right away.)',
+        tip: 'In Spain, waiters usually wait for you to ask for the bill politely.'
+      },
+      {
+        cat: 'EMERGENCY',
+        es: 'Necesito ayuda, por favor.',
+        ph: 'neh-seh-SEE-toh ah-YOO-dah, por fah-VOR',
+        en: 'I need help, please.',
+        img: 'https://images.unsplash.com/photo-1521791136064-7986c2920216?auto=format&fit=crop&w=900&q=80',
+        words: [['Necesito','I need'],['ayuda,','help,'],['por favor.','please.']],
+        lineA: 'A: Necesito ayuda, por favor.',
+        lineB: 'B: ¿En qué puedo ayudarle? (How can I help you?)',
+        tip: '"Necesito" works with any noun or verb: "Necesito agua."'
+      },
+      {
+        cat: 'WEATHER',
+        es: 'Hoy hace mucho sol en Madrid.',
+        ph: 'oy AH-seh MOO-choh sohl ehn mah-DREED',
+        en: 'Today it is very sunny in Madrid.',
+        img: 'https://images.unsplash.com/photo-1539037116277-4db20889f2d4?auto=format&fit=crop&w=900&q=80',
+        words: [['Hoy','Today'],['hace','it is (makes)'],['mucho sol','very sunny'],['en Madrid.','in Madrid.']],
+        lineA: 'A: ¿Qué tiempo hace hoy? (What is the weather like?)',
+        lineB: 'B: Hoy hace mucho sol en Madrid.',
+        tip: 'Spanish uses "hace" (it makes) for weather: hace sol, hace calor, hace frío.'
+      },
+      {
+        cat: 'TIME',
+        es: '¿A qué hora sale mi vuelo?',
+        ph: 'ah keh OH-rah SAH-leh mee BWEH-loh',
+        en: 'What time does my flight leave?',
+        img: 'https://images.unsplash.com/photo-1436491865332-7a61a109cc05?auto=format&fit=crop&w=900&q=80',
+        words: [['¿A qué hora','At what time'],['sale','leaves'],['mi vuelo?','my flight?']],
+        lineA: 'A: ¿A qué hora sale mi vuelo?',
+        lineB: 'B: Sale a las cuatro y media. (It leaves at 4:30.)',
+        tip: 'Use "a qué hora" (at what time) for schedules and departures.'
+      },
+      {
+        cat: 'HOME',
+        es: 'Mi casa es tu casa.',
+        ph: 'mee KAH-sah ehs too KAH-sah',
+        en: 'My home is your home.',
+        img: 'https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?auto=format&fit=crop&w=900&q=80',
+        words: [['Mi casa','My home'],['es','is'],['tu casa.','your home.']],
+        lineA: 'A: ¡Bienvenido! Mi casa es tu casa.',
+        lineB: 'B: ¡Muchas gracias! Qué bonita casa.',
+        tip: 'Notice "es" (from ser) is used here to describe a permanent statement.'
+      },
+      {
+        cat: 'LEARNING',
+        es: '¿Puede hablar más despacio, por favor?',
+        ph: 'PWEH-deh ah-BLAR mahs dehs-PAH-syoh, por fah-VOR',
+        en: 'Can you speak more slowly, please?',
+        img: 'https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&fit=crop&w=900&q=80',
+        words: [['¿Puede','Can you'],['hablar','speak'],['más despacio,','more slowly,'],['por favor?','please?']],
+        lineA: 'A: ¿Me entiendes? (Do you understand me?)',
+        lineB: 'B: ¿Puede hablar más despacio, por favor?',
+        tip: 'The H in "hablar" is silent — pronounce it "ah-BLAR".'
+      },
+      {
+        cat: 'SOCIAL',
+        es: 'Mucho gusto en conocerte.',
+        ph: 'MOO-choh GOOS-toh ehn koh-noh-SEHR-teh',
+        en: 'Nice to meet you.',
+        img: 'https://images.unsplash.com/photo-1511632765486-a01980e01a18?auto=format&fit=crop&w=900&q=80',
+        words: [['Mucho gusto','Much pleasure'],['en','in'],['conocerte.','meeting you.']],
+        lineA: 'A: ¡Hola! Soy Carlos. (Hi! I am Carlos.)',
+        lineB: 'B: Mucho gusto en conocerte.',
+        tip: 'In formal settings, say "conocerlo" (to a man) or "conocerla" (to a woman).'
+      }
+    ];
+
+    const GRAMMAR_SPOTLIGHTS = [
+      { title: 'Silent H Rule', rule: 'The letter H is ALWAYS silent in Spanish (Hola = OH-lah).', mistake: 'Avoid saying "HOH-lah" with a hard H sound.' },
+      { title: 'El vs La (Gender)', rule: 'Nouns ending in -o are usually masculine (el), and -a are usually feminine (la).', mistake: 'Avoid "la dinero" — say "el dinero".' },
+      { title: 'Ser vs Estar', rule: 'Use SER for identity/origin, and ESTAR for locations & temporary feelings.', mistake: 'Avoid "¿Dónde es la estación?" — use "¿Dónde está...?"' },
+      { title: 'Polite Requests', rule: '"Quisiera" (I would like) sounds far more polite than "Quiero" (I want).', mistake: 'Avoid saying "Dame café" (Give me coffee) in a café.' },
+      { title: 'Weather with Hacer', rule: 'Use "hace" (it makes) for weather: hace sol, hace calor, hace frío.', mistake: 'Avoid translating "It is sunny" directly with "es sol".' }
+    ];
+
+    // App State
+    const state = {
+      activeTab: 'home',
+      wordCat: 'All',
+      sentenceCat: 'All',
+      totalDays: 10,
+      selectedDay: 1,
+      completedDays: JSON.parse(localStorage.getItem('fluentspan_completed_days') || '[]'),
+      quiz: null,
+      messages: [
+        {
+          sender: 'bot',
+          text: '¡Hola! I\'m **HolaBot**, your tutor in **FluentSpan**.\n\nAsk me anything about **Spanish** (alphabet, words, grammar, sentences) or **how to use FluentSpan** (Day Modules, quizzes, audio).'
+        }
+      ]
+    };
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(el._t);
+      el._t = setTimeout(() => el.classList.add('hidden'), 2600);
+    }
+
+    function speakSpanish(text, rate = 0.92) {
+      if (!('speechSynthesis' in window)) {
+        showToast('Speech audio is not supported in this browser.');
+        return;
+      }
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = 'es-ES';
+      u.rate = rate;
+      window.speechSynthesis.speak(u);
+    }
+
+    function launchConfetti() {
+      const canvas = document.getElementById('confetti-canvas');
+      const ctx = canvas.getContext('2d');
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      const colors = ['#AA151B', '#F1BF00', '#FFFFFF', '#7D0F14', '#FFD94D'];
+      const pieces = Array.from({ length: 110 }, () => ({
+        x: Math.random() * canvas.width,
+        y: -20 - Math.random() * 140,
+        r: 4 + Math.random() * 6,
+        c: colors[Math.floor(Math.random() * colors.length)],
+        vx: (Math.random() - 0.5) * 4,
+        vy: 3 + Math.random() * 4.5,
+        rot: Math.random() * 360
+      }));
+      let frame = 0;
+      function tick() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        pieces.forEach(p => {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.rot += 5;
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate((p.rot * Math.PI) / 180);
+          ctx.fillStyle = p.c;
+          ctx.fillRect(-p.r / 2, -p.r / 2, p.r, p.r * 1.4);
+          ctx.restore();
+        });
+        frame++;
+        if (frame < 140) requestAnimationFrame(tick);
+        else ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+      tick();
+    }
+
+    function formatMd(str) {
+      return str.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>').replace(/\n/g, '<br/>');
+    }
+
+    function switchTab(tab) {
+      state.activeTab = tab;
+      document.querySelectorAll('.app-view').forEach(v => v.classList.add('hidden'));
+      const target = document.getElementById('view-' + tab);
+      target.classList.remove('hidden');
+      target.classList.remove('animate-fade-up');
+      void target.offsetWidth;
+      target.classList.add('animate-fade-up');
+
+      document.querySelectorAll('.nav-tab').forEach(b => {
+        b.className = b.dataset.tab === tab
+          ? 'nav-tab shrink-0 px-3.5 py-2 rounded-full text-sm font-fjalla tracking-wide bg-spain-gold text-spain-red shadow-sm transition'
+          : 'nav-tab shrink-0 px-3.5 py-2 rounded-full text-sm font-fjalla tracking-wide text-white hover:bg-white/15 transition';
+      });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function openDayAndSwitch(dayNum) {
+      state.selectedDay = dayNum;
+      document.getElementById('quiz-day-btn-num').textContent = dayNum;
+      renderDayCards();
+      renderDayLesson();
+      switchTab('planner');
+    }
+
+    function updateProgressUI() {
+      const done = state.completedDays.filter(d => d <= state.totalDays).length;
+      const pct = Math.round((done / state.totalDays) * 100);
+      document.getElementById('home-progress-label').textContent = `${pct}% (${done} / ${state.totalDays} Days)`;
+      document.getElementById('home-progress-bar').style.width = `${pct}%`;
+      document.getElementById('planner-progress-bar').style.width = `${pct}%`;
+    }
+
+    // Render Alphabet
+    function renderAlphabet() {
+      document.getElementById('alphabet-grid').innerHTML = ALPHABET.map((item, idx) => `
+        <button onclick="speakSpanish('${item.l}. ${item.ex.split(' ')[0]}')" class="text-left bg-white rounded-2xl p-4 shadow-sm border-2 ${item.l === 'Ñ' || item.l === 'H' ? 'border-spain-red bg-spain-cream' : 'border-spain-gold/70'} hover:border-spain-red hover:-translate-y-0.5 transition animate-fade-up" style="animation-delay:${(idx % 10) * 0.025}s">
+          <div class="flex items-start justify-between">
+            <span class="text-4xl text-spain-red font-fjalla leading-none">${item.l}</span>
+            <span class="text-sm">🔊</span>
+          </div>
+          <div class="mt-2 text-xs text-spain-ink">Name: <strong>${item.name}</strong></div>
+          <div class="text-xs text-spain-red font-semibold">Sound: ${item.sound}</div>
+          <div class="text-[11px] text-spain-ink/75 mt-1 border-t border-spain-gold/30 pt-1">${item.ex}</div>
+        </button>
+      `).join('');
+
+      document.getElementById('digraph-grid').innerHTML = DIGRAPHS.map(d => `
+        <button onclick="speakSpanish('${d.speak}')" class="text-left bg-white rounded-2xl p-5 shadow-sm border-2 border-spain-gold hover:border-spain-red transition flex items-center justify-between">
+          <div>
+            <div class="text-3xl text-spain-red font-fjalla">${d.d}</div>
+            <div class="text-sm text-spain-ink/85 mt-0.5">${d.sound}</div>
+            <div class="text-xs text-spain-deep font-semibold">${d.ex}</div>
+          </div>
+          <span class="text-xl bg-spain-cream border border-spain-gold rounded-full w-10 h-10 flex items-center justify-center">🔊</span>
+        </button>
+      `).join('');
+    }
+
+    // Render Words
+    function renderWordFilters() {
+      const cats = ['All', 'Greetings', 'Numbers', 'Family', 'Food & Drink', 'Travel', 'Time & Days', 'Home', 'Shopping', 'Feelings'];
+      document.getElementById('word-filters').innerHTML = cats.map(c => `
+        <button onclick="filterWords('${c}')" class="px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-fjalla transition border-2 ${state.wordCat === c ? 'bg-spain-red text-white border-spain-red' : 'bg-white text-spain-ink border-spain-gold/70 hover:bg-spain-gold/20'}">${c}</button>
+      `).join('');
+    }
+
+    function filterWords(cat) {
+      state.wordCat = cat;
+      renderWordFilters();
+      renderWords();
+    }
+
+    function renderWords() {
+      const list = state.wordCat === 'All' ? WORDS : WORDS.filter(w => w.cat === state.wordCat);
+      document.getElementById('words-grid').innerHTML = list.map((w, idx) => `
+        <div class="bg-white rounded-2xl p-4 shadow-sm border-2 border-spain-gold/70 hover:border-spain-red transition flex flex-col justify-between animate-fade-up" style="animation-delay:${(idx % 8) * 0.025}s">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <span class="inline-block text-[10px] uppercase tracking-wider px-2 py-0.5 rounded-full bg-spain-cream text-spain-red border border-spain-gold/60 font-fjalla">${w.cat}</span>
+              <div class="text-2xl text-spain-red font-fjalla mt-1">${w.es}</div>
+            </div>
+            <button onclick="speakSpanish('${w.es.replace(/'/g, "\\'")}')" class="w-9 h-9 rounded-full bg-spain-cream border border-spain-gold hover:bg-spain-gold/40 text-sm shrink-0" title="Listen">🔊</button>
+          </div>
+          <div class="mt-2 pt-2 border-t border-spain-gold/30">
+            <div class="text-xs text-amber-700 font-semibold">[ ${w.ph} ]</div>
+            <div class="text-sm font-medium text-spain-ink mt-0.5">${w.en}</div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // Render Sentences (Exact Card Style)
+    function renderSentenceFilters() {
+      const cats = ['All', ...new Set(SENTENCES.map(s => s.cat))];
+      document.getElementById('sentence-filters').innerHTML = cats.map(c => `
+        <button onclick="filterSentences('${c}')" class="px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-fjalla transition border-2 ${state.sentenceCat === c ? 'bg-spain-red text-white border-spain-red' : 'bg-white text-spain-ink border-spain-gold/70 hover:bg-spain-gold/20'}">${c}</button>
+      `).join('');
+    }
+
+    function filterSentences(cat) {
+      state.sentenceCat = cat;
+      renderSentenceFilters();
+      renderSentences();
+    }
+
+    function renderSentences() {
+      const list = state.sentenceCat === 'All' ? SENTENCES : SENTENCES.filter(s => s.cat === state.sentenceCat);
+      document.getElementById('sentences-grid').innerHTML = list.map((s, idx) => `
+        <article class="group bg-white rounded-3xl overflow-hidden shadow-md border-2 border-spain-gold flex flex-col animate-fade-up" style="animation-delay:${idx * 0.04}s">
+          <div class="relative h-52 overflow-hidden bg-spain-deep">
+            <img src="${s.img}" onerror="fallbackImg(this, '${s.cat}')" alt="${s.cat}" class="w-full h-full object-cover photo-zoom" />
+            <span class="absolute top-3 left-3 px-3.5 py-1 rounded-full bg-spain-red text-white text-xs uppercase tracking-wider shadow font-fjalla">${s.cat}</span>
+          </div>
+          <div class="p-5 sm:p-6 flex-1 flex flex-col space-y-3">
+            <div class="flex items-start justify-between gap-3">
+              <h2 class="text-2xl sm:text-3xl text-spain-red leading-tight">${s.es}</h2>
+              <button onclick="speakSpanish('${s.es.replace(/'/g, "\\'")}', 0.9)" class="w-10 h-10 rounded-full bg-spain-cream border border-spain-gold hover:bg-spain-red hover:text-white transition shrink-0" title="Listen">🔊</button>
+            </div>
+            <div class="text-xs sm:text-sm text-amber-700 font-semibold tracking-wide">[ ${s.ph} ]</div>
+            <div class="text-base sm:text-lg text-spain-ink font-bold">${s.en}</div>
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 pt-1">
+              ${s.words.map(([sp, en]) => `
+                <button onclick="speakSpanish('${sp.replace(/'/g, "\\'")}', 0.85)" class="text-left bg-spain-offwhite hover:bg-spain-cream border border-spain-gold/60 rounded-xl px-3 py-2 transition">
+                  <div class="text-sm text-spain-red font-fjalla">${sp}</div>
+                  <div class="text-xs text-spain-ink/70">${en}</div>
+                </button>
+              `).join('')}
+            </div>
+            <div class="bg-spain-cream rounded-2xl p-4 border border-spain-gold/70 space-y-1.5 mt-auto">
+              <div class="text-xs text-spain-red uppercase tracking-wider font-fjalla">Real-Life Mini Conversation</div>
+              <div class="text-xs sm:text-sm text-spain-ink">${s.lineA}</div>
+              <div class="text-xs sm:text-sm text-spain-ink font-semibold">${s.lineB}</div>
+            </div>
+            <div class="flex items-start gap-2 text-xs text-spain-ink/80 pt-1">
+              <span class="shrink-0">💡</span>
+              <span>${s.tip}</span>
+            </div>
+          </div>
+        </article>
+      `).join('');
+    }
+
+    // Day Modules Planner
+    function setTotalDays(val) {
+      state.totalDays = Number(val);
+      document.getElementById('days-slider').value = state.totalDays;
+      document.getElementById('days-count-label').textContent = state.totalDays;
+      document.getElementById('planner-subtitle').textContent = `${state.totalDays} Days — equal modules across the curriculum`;
+      if (state.selectedDay > state.totalDays) state.selectedDay = 1;
+      document.getElementById('quiz-day-btn-num').textContent = state.selectedDay;
+      renderDayCards();
+      renderDayLesson();
+      updateProgressUI();
+    }
+
+    function selectDay(dayNum) {
+      state.selectedDay = dayNum;
+      document.getElementById('quiz-day-btn-num').textContent = dayNum;
+      renderDayCards();
+      renderDayLesson();
+      document.getElementById('day-lesson-panel').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    function toggleDayDone(dayNum) {
+      if (state.completedDays.includes(dayNum)) {
+        state.completedDays = state.completedDays.filter(d => d !== dayNum);
+      } else {
+        state.completedDays.push(dayNum);
+        launchConfetti();
+        showToast(`¡Excelente! Day ${dayNum} marked complete!`);
+      }
+      localStorage.setItem('fluentspan_completed_days', JSON.stringify(state.completedDays));
+      renderDayCards();
+      renderDayLesson();
+      updateProgressUI();
+    }
+
+    function renderDayCards() {
+      const cards = [];
+      for (let d = 1; d <= state.totalDays; d++) {
+        const isSel = state.selectedDay === d;
+        const isDone = state.completedDays.includes(d);
+        const focus = SENTENCES[(d - 1) % SENTENCES.length].cat;
+        const letter = ALPHABET[(d - 1) % ALPHABET.length].l;
+        cards.push(`
+          <button onclick="selectDay(${d})" class="text-left p-3 rounded-2xl border-2 transition flex items-center justify-between ${isSel ? 'bg-spain-red text-spain-gold border-spain-red shadow-md' : isDone ? 'bg-green-50 text-green-900 border-green-500' : 'bg-white text-spain-ink border-spain-gold/70 hover:border-spain-red'}">
+            <div>
+              <div class="font-fjalla text-base">Day ${d}</div>
+              <div class="text-[11px] opacity-80">${letter} · ${focus}</div>
+            </div>
+            <span class="text-sm font-bold">${isDone ? '✓' : '›'}</span>
+          </button>
+        `);
+      }
+      document.getElementById('day-cards-grid').innerHTML = cards.join('');
+    }
+
+    function renderDayLesson() {
+      const d = state.selectedDay;
+      const isDone = state.completedDays.includes(d);
+      const letter = ALPHABET[(d - 1) % ALPHABET.length];
+      const wordIdx = ((d - 1) * 4) % WORDS.length;
+      const coreWords = [0, 1].map(i => WORDS[(wordIdx + i) % WORDS.length]);
+      const bonusWords = [2, 3, 4, 5].map(i => WORDS[(wordIdx + i) % WORDS.length]);
+      const sentence = SENTENCES[(d - 1) % SENTENCES.length];
+      const grammar = GRAMMAR_SPOTLIGHTS[(d - 1) % GRAMMAR_SPOTLIGHTS.length];
+
+      document.getElementById('day-lesson-panel').innerHTML = `
+        <div class="group bg-white rounded-3xl overflow-hidden shadow-lg border-2 ${isDone ? 'border-green-600' : 'border-spain-gold'} animate-fade-up">
+          <div class="relative h-52 overflow-hidden bg-spain-deep">
+            <img src="${sentence.img}" onerror="fallbackImg(this, 'Day ${d} · ${sentence.cat}')" alt="${sentence.cat}" class="w-full h-full object-cover photo-zoom" />
+            <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent"></div>
+            <div class="absolute top-4 left-4 flex gap-2">
+              <span class="px-3.5 py-1 rounded-full bg-spain-red text-spain-gold text-xs uppercase font-fjalla shadow">Day ${d} of ${state.totalDays}</span>
+              <span class="px-3 py-1 rounded-full bg-spain-gold text-spain-deep text-xs uppercase font-fjalla shadow">${sentence.cat}</span>
+            </div>
+            <div class="absolute bottom-4 left-4 right-4 text-white flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+              <div>
+                <h2 class="text-2xl sm:text-3xl font-fjalla">Letter ${letter.l} (${letter.name}) & ${sentence.cat}</h2>
+                <p class="text-sm text-white/90">${sentence.es} — ${sentence.en}</p>
+              </div>
+              <button onclick="speakSpanish('${sentence.es.replace(/'/g, "\\'")}', 0.9)" class="px-4 py-2 rounded-full bg-spain-gold text-spain-deep font-fjalla text-sm hover:bg-amber-400 shrink-0 self-start sm:self-end">🔊 Listen Dialogue</button>
+            </div>
+          </div>
+
+          <div class="p-6 space-y-5">
+            <!-- Assigned Alphabet & Core Words -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+              <div class="bg-spain-cream rounded-2xl p-4 border border-spain-gold/70">
+                <div class="text-xs uppercase text-spain-red font-fjalla mb-1">Assigned Letter</div>
+                <div class="text-3xl text-spain-red font-fjalla">${letter.l} <span class="text-sm text-spain-ink font-sans">(${letter.sound})</span></div>
+                <div class="text-xs text-spain-ink/80 mt-1">${letter.ex}</div>
+              </div>
+              ${coreWords.map(w => `
+                <div class="bg-spain-offwhite rounded-2xl p-4 border border-spain-gold/70 flex items-center justify-between">
+                  <div>
+                    <div class="text-[11px] uppercase text-spain-red font-fjalla">Core Word</div>
+                    <div class="text-xl text-spain-red font-fjalla">${w.es}</div>
+                    <div class="text-xs text-spain-ink/75">${w.en}</div>
+                  </div>
+                  <button onclick="speakSpanish('${w.es.replace(/'/g, "\\'")}')" class="w-9 h-9 rounded-full bg-spain-cream border border-spain-gold text-sm">🔊</button>
+                </div>
+              `).join('')}
+            </div>
+
+            <!-- 4 Bonus Everyday Words -->
+            <div>
+              <div class="text-xs uppercase tracking-wider text-spain-red font-fjalla mb-2">4 Bonus Everyday Words</div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                ${bonusWords.map(w => `
+                  <div class="bg-spain-cream rounded-2xl p-3.5 border border-spain-gold/70 flex items-center justify-between gap-2">
+                    <div>
+                      <div class="text-lg text-spain-red font-fjalla">${w.es}</div>
+                      <div class="text-[11px] text-amber-700 font-semibold">[ ${w.ph} ]</div>
+                      <div class="text-xs text-spain-ink">${w.en}</div>
+                    </div>
+                    <button onclick="speakSpanish('${w.es.replace(/'/g, "\\'")}')" class="w-8 h-8 rounded-full bg-white border border-spain-gold text-xs shrink-0">🔊</button>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+
+            <!-- Mini-Dialogue Snapshot + Grammar Spotlight -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div class="bg-spain-cream rounded-2xl p-4 border border-spain-gold/70 space-y-1.5 text-sm">
+                <div class="text-xs text-spain-red uppercase tracking-wider font-fjalla">Real-Life Mini-Dialogue Snapshot</div>
+                <div>${sentence.lineA}</div>
+                <div class="font-semibold">${sentence.lineB}</div>
+              </div>
+              <div class="bg-spain-offwhite rounded-2xl p-4 border-l-4 border-spain-red space-y-1.5 text-sm">
+                <div class="text-xs text-spain-red uppercase tracking-wider font-fjalla">Grammar Spotlight: ${grammar.title}</div>
+                <div>${grammar.rule}</div>
+                <div class="text-xs text-spain-deep font-semibold">Common Mistake to Avoid: ${grammar.mistake}</div>
+              </div>
+            </div>
+
+            <!-- Speaking Challenge -->
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-spain-ink text-white rounded-2xl p-4">
+              <div>
+                <div class="text-xs text-spain-gold uppercase font-fjalla">Speaking Challenge</div>
+                <div class="text-sm sm:text-base mt-0.5">Say aloud: <strong>${sentence.es}</strong></div>
+              </div>
+              <button onclick="speakSpanish('${sentence.es.replace(/'/g, "\\'")}', 0.85)" class="px-4 py-2 rounded-full bg-spain-gold text-spain-deep font-fjalla text-sm hover:bg-amber-400 shrink-0">🎤 Model Audio</button>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="flex flex-wrap gap-3">
+              <button onclick="toggleDayDone(${d})" class="flex-1 sm:flex-none px-6 py-3 rounded-xl font-fjalla text-base transition ${isDone ? 'bg-green-600 text-white' : 'bg-spain-red text-white hover:bg-spain-deep'}">${isDone ? 'Day Completed ✓' : 'Mark Day Complete'}</button>
+              <button onclick="switchTab('quiz'); startQuiz('day');" class="flex-1 sm:flex-none px-6 py-3 rounded-xl font-fjalla text-base bg-spain-cream border-2 border-spain-gold text-spain-ink hover:bg-spain-gold/30 transition">Take Day Quiz</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // Quiz & Analysis
+    function startQuiz(mode = 'overall') {
+      const base = [
+        { stage: 'Alphabet', q: 'Which Spanish letter is ALWAYS silent?', options: ['H', 'J', 'Ñ', 'R'], answer: 0 },
+        { stage: 'Alphabet', q: 'What sound does "Ñ" make in "España"?', options: ['sh', 'ny (like canyon)', 'th', 'ng'], answer: 1 },
+        { stage: 'Alphabet', q: 'How does double-L ("LL") sound in "lluvia"?', options: ['like English Y', 'like English Z', 'silent', 'hard K'], answer: 0 },
+        { stage: 'Words', q: 'What does "La cuenta" mean?', options: ['The window', 'The bill', 'The water', 'The morning'], answer: 1 },
+        { stage: 'Words', q: 'How do you say "Tomorrow" or "Morning"?', options: ['Ayer', 'Hoy', 'Mañana', 'Ahora'], answer: 2 },
+        { stage: 'Words', q: 'What does "Feliz" mean?', options: ['Tired', 'Sad', 'Happy', 'Ready'], answer: 2 },
+        { stage: 'Sentences', q: 'Which is the MOST polite way to order coffee?', options: ['Quiero café', 'Quisiera un café con leche, por favor.', 'Dame café', 'Hay café'], answer: 1 },
+        { stage: 'Sentences', q: 'What does "¿Puede hablar más despacio?" mean?', options: ['Where is the hotel?', 'Can you speak more slowly?', 'How much does it cost?', 'I need help.'], answer: 1 },
+        { stage: 'Sentences', q: 'Which verb is used in "¿Dónde está la estación?"?', options: ['ser', 'estar', 'tener', 'ir'], answer: 1 }
+      ];
+      state.quiz = { mode, day: state.selectedDay, questions: base, current: 0, answers: [], selectedOpt: null, finished: false };
+      renderQuiz();
+    }
+
+    function pickOption(idx) {
+      if (state.quiz.selectedOpt !== null) return;
+      state.quiz.selectedOpt = idx;
+      state.quiz.answers[state.quiz.current] = idx;
+      renderQuiz();
+      setTimeout(() => {
+        state.quiz.selectedOpt = null;
+        if (state.quiz.current < state.quiz.questions.length - 1) {
+          state.quiz.current++;
+        } else {
+          state.quiz.finished = true;
+          const ok = state.quiz.questions.filter((q, i) => state.quiz.answers[i] === q.answer).length;
+          const pct = Math.round((ok / state.quiz.questions.length) * 100);
+          if (pct >= 70) {
+            launchConfetti();
+            showToast(`¡Bravo! You scored ${pct}%!`);
+          }
+        }
+        renderQuiz();
+      }, 650);
+    }
+
+    function renderQuiz() {
+      const box = document.getElementById('quiz-container');
+      if (!state.quiz) { startQuiz('overall'); return; }
+      if (!state.quiz.finished) {
+        const q = state.quiz.questions[state.quiz.current];
+        const pct = Math.round((state.quiz.current / state.quiz.questions.length) * 100);
+        const label = state.quiz.mode === 'day' ? `Day ${state.quiz.day} Quiz` : 'Quick Overall Quiz';
+        box.innerHTML = `
+          <div class="space-y-5 animate-fade-up">
+            <div class="flex items-center justify-between text-xs uppercase tracking-wider">
+              <span class="px-3 py-1 rounded-full bg-spain-cream text-spain-red border border-spain-gold font-fjalla">${label} · ${q.stage}</span>
+              <span class="font-semibold text-spain-ink/70">Question ${state.quiz.current + 1} / ${state.quiz.questions.length}</span>
+            </div>
+            <div class="h-2.5 bg-spain-cream rounded-full overflow-hidden">
+              <div class="h-full shimmer-bar rounded-full transition-all" style="width:${pct}%"></div>
+            </div>
+            <h2 class="text-2xl sm:text-3xl text-spain-red">${q.q}</h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              ${q.options.map((opt, idx) => {
+                let cls = 'border-spain-gold/70 bg-spain-offwhite hover:border-spain-red';
+                if (state.quiz.selectedOpt !== null) {
+                  if (idx === q.answer) cls = 'border-green-600 bg-green-100 text-green-900';
+                  else if (idx === state.quiz.selectedOpt) cls = 'border-red-500 bg-red-100 text-red-900';
+                }
+                return `<button onclick="pickOption(${idx})" class="text-left p-4 rounded-2xl border-2 transition font-medium ${cls}">${opt}</button>`;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      } else {
+        const total = state.quiz.questions.length;
+        const ok = state.quiz.questions.filter((q, i) => state.quiz.answers[i] === q.answer).length;
+        const pct = Math.round((ok / total) * 100);
+        const stages = ['Alphabet', 'Words', 'Sentences'].map(st => {
+          const qs = state.quiz.questions.map((q, i) => ({ q, a: state.quiz.answers[i] })).filter(x => x.q.stage === st);
+          const right = qs.filter(x => x.a === x.q.answer).length;
+          return { st, right, tot: qs.length, pct: Math.round((right / qs.length) * 100) };
+        });
+
+        box.innerHTML = `
+          <div class="space-y-6 animate-fade-up">
+            <div class="text-center bg-spain-cream rounded-3xl p-6 border-2 border-spain-gold">
+              <div class="text-xs uppercase tracking-widest text-spain-ink/70">Final Score</div>
+              <div class="text-5xl sm:text-6xl text-spain-red font-fjalla mt-1">${pct}%</div>
+              <div class="text-base mt-1">${ok} out of ${total} correct — <strong>${pct >= 70 ? '¡Excelente trabajo!' : 'Keep practicing!'}</strong></div>
+            </div>
+            <div>
+              <h3 class="text-xl text-spain-red mb-3">Accuracy by Stage</h3>
+              <div class="space-y-3">
+                ${stages.map(s => `
+                  <div>
+                    <div class="flex justify-between text-sm mb-1 font-medium">
+                      <span>${s.st}</span>
+                      <span class="text-spain-red">${s.right}/${s.tot} (${s.pct}%)</span>
+                    </div>
+                    <div class="h-3.5 bg-spain-cream rounded-full overflow-hidden border border-spain-gold/50">
+                      <div class="h-full shimmer-bar rounded-full transition-all duration-700" style="width:${s.pct}%"></div>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+            <div>
+              <h3 class="text-xl text-spain-red mb-3">Question-by-Question Review</h3>
+              <div class="space-y-2.5 max-h-72 overflow-y-auto pr-1">
+                ${state.quiz.questions.map((q, i) => {
+                  const right = state.quiz.answers[i] === q.answer;
+                  return `
+                    <div class="p-3.5 rounded-2xl border ${right ? 'border-green-500 bg-green-50' : 'border-red-400 bg-red-50'} text-sm">
+                      <div class="font-semibold">${i + 1}. ${q.q}</div>
+                      <div class="mt-1 ${right ? 'text-green-800' : 'text-red-800'}">Your answer: ${q.options[state.quiz.answers[i]]} ${right ? '✓' : `✗ (Correct: ${q.options[q.answer]})`}</div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    // HolaBot
+    function toggleHolaBot() {
+      document.getElementById('holabot-drawer').classList.toggle('hidden');
+      renderHolaBot();
+    }
+
+    function renderHolaBot() {
+      const box = document.getElementById('holabot-messages');
+      box.innerHTML = state.messages.map(m => m.sender === 'user'
+        ? `<div class="flex justify-end"><div class="max-w-[82%] bg-spain-red text-white px-4 py-2.5 rounded-2xl rounded-tr-sm text-sm shadow-sm">${formatMd(m.text)}</div></div>`
+        : `<div class="flex items-start gap-2"><div class="w-8 h-8 shrink-0">${HOLABOT_SVG}</div><div class="max-w-[82%] bg-white border-2 border-spain-gold/60 text-spain-ink px-4 py-2.5 rounded-2xl rounded-tl-sm text-sm shadow-sm">${formatMd(m.text)}</div></div>`
+      ).join('');
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function replyHolaBot(input) {
+      const q = input.toLowerCase();
+      const allowed = ['spanish', 'español', 'alphabet', 'letter', 'ñ', 'silent', 'word', 'vocab', 'sentence', 'grammar', 'ser', 'estar', 'café', 'cafe', 'hola', 'gracias', 'por favor', 'fluentspan', 'holabot', 'day', 'module', 'quiz', 'test', 'audio', 'pronounc', 'hi', 'hey'];
+      const blocked = ['weather in', 'python', 'javascript', 'coding', 'math', 'stock', 'crypto', 'politics', 'president', 'football', 'cricket', 'movie', 'recipe'];
+      if (blocked.some(b => q.includes(b)) || !allowed.some(a => q.includes(a))) {
+        return `¡Lo siento! I'm **HolaBot** inside **FluentSpan**. I can only help with **learning Spanish** and **using this app** (alphabet, words, sentences, grammar, Day Modules, and quizzes).`;
+      }
+      if (q.includes('day') || q.includes('module')) {
+        return `Open **Day Modules**, drag the slider from **5 to 90 days** (or tap 7, 14, 30, 60, 90 Days), and click any Day card to open its full lesson with 4 bonus words, mini-dialogue, Grammar Spotlight, and Speaking Challenge!`;
+      }
+      if (q.includes('ser') && q.includes('estar')) {
+        return `**SER vs ESTAR** both mean "to be":\n• **SER**: permanent identity & origin (*Soy de España*).\n• **ESTAR**: location & temporary feelings (*¿Dónde está la estación?* / *Estoy feliz*).`;
+      }
+      if (q.includes('café') || q.includes('cafe')) {
+        return `Order politely in a Spanish café:\n**Quisiera un café con leche, por favor.**\n[ kee-SYEH-rah oon kah-FEH kohn LEH-cheh, por fah-VOR ]`;
+      }
+      return `¡Muy bien! Inside **FluentSpan**, try exploring **Alphabet** (silent H, Ñ = "ny"), **Words** (64 everyday cards), and **Sentences** (12 real-life dialogues with audio).`;
+    }
+
+    function sendHolaBot(text) {
+      if (!text || !text.trim()) return;
+      state.messages.push({ sender: 'user', text: text.trim() });
+      renderHolaBot();
+      const box = document.getElementById('holabot-messages');
+      const typing = document.createElement('div');
+      typing.className = 'flex items-center gap-2';
+      typing.innerHTML = `<div class="w-8 h-8 shrink-0">${HOLABOT_SVG}</div><div class="bg-white border border-spain-gold/60 px-4 py-3 rounded-2xl flex items-center gap-1.5"><span class="typing-dot"></span><span class="typing-dot"></span><span class="typing-dot"></span></div>`;
+      box.appendChild(typing);
+      box.scrollTop = box.scrollHeight;
+      setTimeout(() => {
+        state.messages.push({ sender: 'bot', text: replyHolaBot(text) });
+        renderHolaBot();
+      }, 650);
+    }
+
+    function handleHolaBotSubmit(e) {
+      e.preventDefault();
+      const inp = document.getElementById('holabot-input');
+      const val = inp.value;
+      inp.value = '';
+      sendHolaBot(val);
+    }
+
+    // Boot
+    window.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('holabot-fab-avatar').innerHTML = HOLABOT_SVG;
+      document.getElementById('holabot-header-avatar').innerHTML = HOLABOT_SVG;
+      renderAlphabet();
+      renderWordFilters();
+      renderWords();
+      renderSentenceFilters();
+      renderSentences();
+      renderDayCards();
+      renderDayLesson();
+      renderQuiz();
+      renderHolaBot();
+      updateProgressUI();
+      switchTab('home');
+    });
+  </script>
+</body>
+</html>
